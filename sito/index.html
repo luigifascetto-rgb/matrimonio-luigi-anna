@@ -9,10 +9,10 @@ main{width:100%;max-width:380px;text-align:center}img{border-radius:22px;border:
 input{width:100%;min-height:52px;font:17px Figtree,system-ui,sans-serif;padding:0 18px;border:0;border-radius:26px;background:#fff;color:#33203a}button{min-height:52px;border:0;border-radius:26px;background:#33203a;color:#fff;font:600 17px Figtree,system-ui,sans-serif;cursor:pointer}button.piano{background:none;color:#33203a}button:disabled{opacity:.5}:focus-visible{outline:3px solid #a63d5e;outline-offset:2px}#errore{min-height:3em;margin-top:16px;font-weight:600;color:#7d1531}</style></head>
 <body><main><img src="icona-180.png" alt="" width="92" height="92"><h1>Luigi & Anna</h1>
 <section id="installa" hidden><p>Prima aggiungi il sito alla schermata Home, poi aprilo da lì.</p><ol><li>In Safari tocca <b>Condividi</b>.</li><li>Scegli <b>Aggiungi alla schermata Home</b>.</li><li>Apri <b>Luigi & Anna</b> dalla nuova icona.</li></ol><button id="continua" class="piano">Continua nel browser</button></section>
-<section id="attiva" hidden><label for="codice">Password</label><input id="codice" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button id="attivaBtn">Entra</button></section>
-<section id="faceid" hidden><p>Password corretta. Collega Face ID o Touch ID e le prossime volte non dovrai più scriverla.</p><button id="creaBtn">Collega Face ID</button><button id="saltaBtn" class="piano">Non ora</button></section>
+<section id="attiva" hidden><p>Attiva questo dispositivo. La password serve solo adesso, poi si entra con Face ID.</p><label for="codice">Password</label><input id="codice" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button id="attivaBtn">Attiva</button></section>
+<section id="faceid" hidden><p>Password corretta. Collega Face ID, o Touch ID sul Mac: da ora si entra solo così.</p><button id="creaBtn">Collega Face ID</button></section>
 <section id="conferma" hidden><p>Ultimo passaggio: conferma ancora una volta.</p><button id="confermaBtn">Conferma con Face ID</button></section>
-<section id="sblocca" hidden><button id="sbloccaBtn">Sblocca con Face ID</button><button id="usaCodice" class="piano">Usa la password</button></section>
+<section id="sblocca" hidden><button id="sbloccaBtn">Sblocca con Face ID</button><button id="riattiva" class="piano" hidden>Face ID non funziona più? Riattiva</button></section>
 <p id="errore" role="alert"></p></main>
 <script>{
 const $=i=>document.getElementById(i),te=new TextEncoder(),caso=n=>crypto.getRandomValues(new Uint8Array(n)),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -36,18 +36,20 @@ async function entra(){const v=await leggi('volto').catch(()=>null);
  window.PORTA={k:await hk('matrimonio/modifiche'),token:[...await hk('matrimonio/accesso')].map(x=>x.toString(16).padStart(2,'0')).join(''),leggi,scrivi,volto:!!v,blocca:()=>location.reload(),rifai:()=>{sessionStorage.setItem('rifai','1');location.reload()},cancella:async()=>{await kv('readwrite',s=>s.clear());for(const k of await caches.keys())if(k.startsWith('matrimonio-'))await caches.delete(k);location.reload()}};
  const h=html;html='';chiave?.fill(0);chiave=null;document.open();document.write(h);document.close();
  let uscita=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){uscita=Date.now();document.documentElement.style.visibility='hidden'}else if(Date.now()-uscita>PAUSA)location.reload();else document.documentElement.style.visibility=''})}
+const NO='Qui non si può entrare: serve un dispositivo aggiornato con Face ID o Touch ID attivo.';
 async function attiva(){const c=$('codice').value.toLowerCase().replace(/[^a-z0-9]/g,'');if(!c)throw Error('Scrivi la password.');const d=await dati();
  const m=await crypto.subtle.importKey('raw',te.encode(c),'PBKDF2',false,['deriveBits']),k=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:un(d.salt),iterations:d.it},m,256));
  try{await apriDati(k)}catch(e){throw Error('Password non corretta.')}$('codice').value='';
- const rifai=sessionStorage.getItem('rifai');sessionStorage.removeItem('rifai');navigator.storage?.persist?.().catch(()=>{});
+ navigator.storage?.persist?.().catch(()=>{});
  const puo=window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(()=>false);
- if(!puo||(!rifai&&await leggi('volto').catch(()=>null)))return entra();passo('faceid')}
-su('attivaBtn',attiva);su('saltaBtn',entra);
-su('creaBtn',async()=>{const p=await crea();if(p.prf){await salva(p.id,p.sale,p.prf);return entra()}if(p.ok===false)return entra();attesa=p;passo('conferma')});
-su('confermaBtn',async()=>{const f=await chiedi(attesa.id,attesa.sale);if(f)await salva(attesa.id,attesa.sale,f);return entra()});
-su('sbloccaBtn',async()=>{const v=await leggi('volto'),f=await chiedi(v.id,v.sale);if(!f)throw Error('Face ID non disponibile qui. Usa la password.');
- const k=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:v.iv},await aes(await daVolto(f),'decrypt'),v.ct));try{await apriDati(k)}catch(e){if(!D)throw e;throw Error('La password è cambiata. Usa quella nuova.')}return entra()});
-$('codice').addEventListener('keydown',e=>{if(e.key==='Enter')$('attivaBtn').click()});$('continua').onclick=$('usaCodice').onclick=()=>passo('attiva');
+ if(!puo){html='';chiave.fill(0);chiave=null;throw Error(NO)}passo('faceid')}
+su('attivaBtn',attiva);
+su('creaBtn',async()=>{const p=await crea();if(p.prf){await salva(p.id,p.sale,p.prf);return entra()}if(p.ok===false)throw Error(NO);attesa=p;passo('conferma')});
+su('confermaBtn',async()=>{const f=await chiedi(attesa.id,attesa.sale);if(!f)throw Error(NO);await salva(attesa.id,attesa.sale,f);return entra()});
+su('sbloccaBtn',async()=>{try{await sblocca()}catch(e){if($('riattiva'))$('riattiva').hidden=false;throw e}});
+async function sblocca(){const v=await leggi('volto'),f=await chiedi(v.id,v.sale);if(!f)throw Error('Face ID non è più collegato su questo dispositivo.');
+ const k=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:v.iv},await aes(await daVolto(f),'decrypt'),v.ct));try{await apriDati(k)}catch(e){if(!D)throw e;throw Error('La password è cambiata. Riattiva questo dispositivo.')}return entra()}
+$('codice').addEventListener('keydown',e=>{if(e.key==='Enter')$('attivaBtn').click()});$('continua').onclick=$('riattiva').onclick=()=>passo('attiva');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-leggi('volto').catch(()=>null).then(v=>{const home=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;passo(sessionStorage.getItem('rifai')?'attiva':v?'sblocca':/iPhone|iPad/.test(navigator.userAgent)&&!home?'installa':'attiva')});
+leggi('volto').catch(()=>null).then(v=>{const home=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;const rifai=sessionStorage.getItem('rifai');sessionStorage.removeItem('rifai');passo(rifai?'attiva':v?'sblocca':/iPhone|iPad/.test(navigator.userAgent)&&!home?'installa':'attiva')});
 }</script></body></html>
