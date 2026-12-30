@@ -1,19 +1,52 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"><title>Luigi & Anna</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f6b9a8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Luigi & Anna">
+<html lang="it"><head><meta charset="utf-8"><title>Luigi & Anna</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f6b9a8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Luigi & Anna">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icona-180.png"><link rel="icon" href="icona-192.png">
-<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6b9a8;color:#33203a;font:17px/1.5 system-ui,sans-serif;padding:20px}form{width:100%;max-width:360px}h1{font:400 44px/1.05 Georgia,serif;margin:0 0 20px}input[type=password]{width:100%;font-size:17px;padding:13px;border:2px solid #33203a;border-radius:12px;background:#fff;margin:6px 0 12px}button{width:100%;min-height:50px;border:0;border-radius:25px;background:#33203a;color:#fff;font-size:17px;font-weight:600;margin-top:16px}.r{display:flex;gap:10px;align-items:center}.r input{width:22px;height:22px}#m{min-height:26px;font-weight:600}[hidden]{display:none}</style></head>
-<body><form id="f" hidden><h1>Luigi & Anna</h1><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required><label class="r"><input id="k" type="checkbox"> Ricordami su questo dispositivo</label><button id="b">Entra</button><p id="m" role="alert"></p></form>
-<script>
-const $=i=>document.getElementById(i),K='matrimonio_chiave',un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const read=()=>{try{return localStorage.getItem(K)}catch(e){return null}},keep=v=>{try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}};
-let D;
-async function open_(raw){const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
- const t=await crypto.subtle.decrypt({name:'AES-GCM',iv:un(D.iv)},k,un(D.ct));document.open();document.write(new TextDecoder().decode(t));document.close();}
-(async()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
- try{D=await(await fetch('dati.json',{cache:'no-cache'})).json()}catch(e){$('f').hidden=false;$('b').disabled=true;$('m').textContent='Sito non raggiungibile. Controlla la connessione.';return}
- const s=read();if(s){try{await open_(un(s));return}catch(e){keep(null)}}$('f').hidden=false;$('p').focus()})();
-$('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;$('m').textContent='Apro…';
- const b=await crypto.subtle.importKey('raw',new TextEncoder().encode($('p').value.trim()),'PBKDF2',false,['deriveBits']);
- const raw=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:un(D.salt),iterations:D.it},b,256));
- const save=$('k').checked;try{await open_(raw);if(save)keep(btoa(String.fromCharCode(...raw)))}catch(x){$('b').disabled=false;$('m').textContent='Password non corretta.'}};
-</script></body></html>
+<style>@font-face{font-family:"Young Serif";src:url(youngserif.woff2)}@font-face{font-family:Figtree;font-weight:300 900;src:url(figtree.woff2)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100dvh;background:#f6b9a8;color:#33203a;font:17px/1.5 Figtree,system-ui,sans-serif;display:grid;place-items:center;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom))}
+main{width:100%;max-width:380px;text-align:center}img{border-radius:22px;border:3px solid #fff}h1{font:400 42px/1.05 "Young Serif",Georgia,serif;margin:18px 0 22px}section{display:grid;gap:12px}p{margin:0}ol{text-align:left;margin:0;padding-left:24px}li{padding:4px 0}label{font-weight:600;text-align:left}
+input{width:100%;min-height:52px;font:17px Figtree,system-ui,sans-serif;padding:0 18px;border:0;border-radius:26px;background:#fff;color:#33203a}button{min-height:52px;border:0;border-radius:26px;background:#33203a;color:#fff;font:600 17px Figtree,system-ui,sans-serif;cursor:pointer}button.piano{background:none;color:#33203a}button:disabled{opacity:.5}:focus-visible{outline:3px solid #a63d5e;outline-offset:2px}#errore{min-height:3em;margin-top:16px;font-weight:600;color:#7d1531}</style></head>
+<body><main><img src="icona-180.png" alt="" width="92" height="92"><h1>Luigi & Anna</h1>
+<section id="installa" hidden><p>Prima aggiungi il sito alla schermata Home, poi aprilo da lì.</p><ol><li>In Safari tocca <b>Condividi</b>.</li><li>Scegli <b>Aggiungi alla schermata Home</b>.</li><li>Apri <b>Luigi & Anna</b> dalla nuova icona.</li></ol><button id="continua" class="piano">Continua nel browser</button></section>
+<section id="attiva" hidden><label for="codice">Password</label><input id="codice" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button id="attivaBtn">Entra</button></section>
+<section id="faceid" hidden><p>Password corretta. Collega Face ID o Touch ID e le prossime volte non dovrai più scriverla.</p><button id="creaBtn">Collega Face ID</button><button id="saltaBtn" class="piano">Non ora</button></section>
+<section id="conferma" hidden><p>Ultimo passaggio: conferma ancora una volta.</p><button id="confermaBtn">Conferma con Face ID</button></section>
+<section id="sblocca" hidden><button id="sbloccaBtn">Sblocca con Face ID</button><button id="usaCodice" class="piano">Usa la password</button></section>
+<p id="errore" role="alert"></p></main>
+<script>{
+const $=i=>document.getElementById(i),te=new TextEncoder(),caso=n=>crypto.getRandomValues(new Uint8Array(n)),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const PAUSA=60000;let D=null,html='',chiave=null,attesa=null,occupato=false;
+const kv=(modo,f)=>new Promise((ok,no)=>{const r=indexedDB.open('matrimonio',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>no(r.error);r.onsuccess=()=>{const t=r.result.transaction('kv',modo),q=f(t.objectStore('kv'));t.oncomplete=()=>{r.result.close();ok(q.result)};t.onerror=t.onabort=()=>no(t.error)}});
+const leggi=k=>kv('readonly',s=>s.get(k)),scrivi=(k,v)=>kv('readwrite',s=>s.put(v,k));
+const aes=(b,uso)=>crypto.subtle.importKey('raw',b,'AES-GCM',false,[uso]);
+async function dati(){if(!D){let r;try{r=await fetch('dati.json',{cache:'no-cache'})}catch(e){}if(!r||!r.ok)throw Error('Sito non raggiungibile. Serve internet la prima volta.');D=await r.json()}return D}
+async function apriDati(k){const d=await dati();html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(d.iv)},await aes(k,'decrypt'),un(d.ct)));chiave=k}
+async function daVolto(prf){const m=await crypto.subtle.importKey('raw',prf,'HKDF',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:te.encode('matrimonio/v1')},m,256))}
+const prfDi=c=>c.getClientExtensionResults().prf?.results?.first;
+async function crea(){const sale=caso(32),c=await navigator.credentials.create({publicKey:{challenge:caso(32),rp:{name:'Luigi & Anna',id:location.hostname},user:{id:caso(16),name:'Luigi & Anna',displayName:'Luigi & Anna'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'required',userVerification:'required'},timeout:120000,extensions:{prf:{eval:{first:sale}}}}});
+ return{id:new Uint8Array(c.rawId),sale,prf:prfDi(c),ok:c.getClientExtensionResults().prf?.enabled}}
+async function chiedi(id,sale){return prfDi(await navigator.credentials.get({publicKey:{challenge:caso(32),rpId:location.hostname,userVerification:'required',timeout:120000,allowCredentials:[{type:'public-key',id,transports:['internal']}],extensions:{prf:{eval:{first:sale}}}}}))}
+async function salva(id,sale,prf){const iv=caso(12);await scrivi('volto',{id,sale,iv,ct:new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(await daVolto(prf),'encrypt'),chiave))})}
+const passi=['installa','attiva','faceid','conferma','sblocca'],passo=p=>{passi.forEach(x=>$(x).hidden=x!==p);$('errore').textContent=''};
+const su=(id,f)=>$(id).addEventListener('click',async()=>{if(occupato)return;occupato=true;$(id).disabled=true;$('errore').textContent='';
+ try{await f()}catch(e){if($('errore'))$('errore').textContent=e?.name==='NotAllowedError'||e?.name==='AbortError'?'Face ID annullato o non riuscito. Riprova.':e?.message||String(e)}finally{occupato=false;if($(id))$(id).disabled=false}});
+async function entra(){const v=await leggi('volto').catch(()=>null);
+ window.PORTA={volto:!!v,blocca:()=>location.reload(),rifai:()=>{sessionStorage.setItem('rifai','1');location.reload()},cancella:async()=>{await kv('readwrite',s=>s.clear());for(const k of await caches.keys())if(k.startsWith('matrimonio-'))await caches.delete(k);location.reload()}};
+ const h=html;html='';chiave?.fill(0);chiave=null;document.open();document.write(h);document.close();
+ let uscita=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){uscita=Date.now();document.documentElement.style.visibility='hidden'}else if(Date.now()-uscita>PAUSA)location.reload();else document.documentElement.style.visibility=''})}
+async function attiva(){const c=$('codice').value.toLowerCase().replace(/[^a-z0-9]/g,'');if(!c)throw Error('Scrivi la password.');const d=await dati();
+ const m=await crypto.subtle.importKey('raw',te.encode(c),'PBKDF2',false,['deriveBits']),k=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:un(d.salt),iterations:d.it},m,256));
+ try{await apriDati(k)}catch(e){throw Error('Password non corretta.')}$('codice').value='';
+ const rifai=sessionStorage.getItem('rifai');sessionStorage.removeItem('rifai');navigator.storage?.persist?.().catch(()=>{});
+ const puo=window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(()=>false);
+ if(!puo||(!rifai&&await leggi('volto').catch(()=>null)))return entra();passo('faceid')}
+su('attivaBtn',attiva);su('saltaBtn',entra);
+su('creaBtn',async()=>{const p=await crea();if(p.prf){await salva(p.id,p.sale,p.prf);return entra()}if(p.ok===false)return entra();attesa=p;passo('conferma')});
+su('confermaBtn',async()=>{const f=await chiedi(attesa.id,attesa.sale);if(f)await salva(attesa.id,attesa.sale,f);return entra()});
+su('sbloccaBtn',async()=>{const v=await leggi('volto'),f=await chiedi(v.id,v.sale);if(!f)throw Error('Face ID non disponibile qui. Usa la password.');
+ const k=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:v.iv},await aes(await daVolto(f),'decrypt'),v.ct));try{await apriDati(k)}catch(e){if(!D)throw e;throw Error('La password è cambiata. Usa quella nuova.')}return entra()});
+$('codice').addEventListener('keydown',e=>{if(e.key==='Enter')$('attivaBtn').click()});$('continua').onclick=$('usaCodice').onclick=()=>passo('attiva');
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+leggi('volto').catch(()=>null).then(v=>{const home=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;passo(sessionStorage.getItem('rifai')?'attiva':v?'sblocca':/iPhone|iPad/.test(navigator.userAgent)&&!home?'installa':'attiva')});
+}</script></body></html>
