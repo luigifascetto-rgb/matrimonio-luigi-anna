@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Luigi & Anna</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f6b9a8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Luigi & Anna">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icona-180.png"><link rel="icon" href="icona-192.png">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6b9a8;color:#33203a;font:17px/1.5 system-ui,sans-serif;padding:20px}form{width:100%;max-width:360px}h1{font:400 44px/1.05 Georgia,serif;margin:0 0 20px}input[type=password]{width:100%;font-size:17px;padding:13px;border:2px solid #33203a;border-radius:12px;background:#fff;margin:6px 0 12px}button{width:100%;min-height:50px;border:0;border-radius:25px;background:#33203a;color:#fff;font-size:17px;font-weight:600;margin-top:16px}.r{display:flex;gap:10px;align-items:center}.r input{width:22px;height:22px}#m{min-height:26px;font-weight:600}[hidden]{display:none}</style></head>
+<body><form id="f" hidden><h1>Luigi & Anna</h1><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required><label class="r"><input id="k" type="checkbox"> Ricordami su questo dispositivo</label><button id="b">Entra</button><p id="m" role="alert"></p></form>
+<script>
+const $=i=>document.getElementById(i),K='matrimonio_chiave',un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const read=()=>{try{return localStorage.getItem(K)}catch(e){return null}},keep=v=>{try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}};
+let D;
+async function open_(raw){const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+ const t=await crypto.subtle.decrypt({name:'AES-GCM',iv:un(D.iv)},k,un(D.ct));document.open();document.write(new TextDecoder().decode(t));document.close();}
+(async()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ try{D=await(await fetch('dati.json',{cache:'no-cache'})).json()}catch(e){$('f').hidden=false;$('b').disabled=true;$('m').textContent='Sito non raggiungibile. Controlla la connessione.';return}
+ const s=read();if(s){try{await open_(un(s));return}catch(e){keep(null)}}$('f').hidden=false;$('p').focus()})();
+$('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;$('m').textContent='Apro…';
+ const b=await crypto.subtle.importKey('raw',new TextEncoder().encode($('p').value.trim()),'PBKDF2',false,['deriveBits']);
+ const raw=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:un(D.salt),iterations:D.it},b,256));
+ const save=$('k').checked;try{await open_(raw);if(save)keep(btoa(String.fromCharCode(...raw)))}catch(x){$('b').disabled=false;$('m').textContent='Password non corretta.'}};
+</script></body></html>
